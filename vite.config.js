@@ -1,7 +1,6 @@
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  server: { host: true }, // accessible depuis le téléphone (même réseau)
   plugins: [
     {
       name: 'relais',

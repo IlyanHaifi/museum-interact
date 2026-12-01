@@ -25,3 +25,13 @@ body {
     transform-origin: 0 0;   /* le calcul du zoom part du coin haut gauche */
     pointer-events: none;    /* les gestes sont reçus par #cadre */
 }
+
+
+#halo {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0;             /* invisible au départ */
+    pointer-events: none;   /* ne bloque pas les doigts */
+    background: radial-gradient(circle, rgba(255, 220, 130, .6), transparent 70%);
+    box-shadow: 0 0 30px 8px rgba(255, 220, 130, .8);
+}
