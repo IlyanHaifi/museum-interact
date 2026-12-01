@@ -1,33 +1,27 @@
-body {
-    margin: 0;
-    overflow: hidden;
-}
-
 html,
 body {
     height: 100%;
-}
-
-#invite,
-#parcours {
-    display: none;
-}
-
-body[data-etat="attractif"] #invite {
-    display: block;
-}
-
-body[data-etat="decouverte"] #parcours {
-    display: block;
-}
-
-#zone {
-    touch-action: none;
+    margin: 0;
+    overflow: hidden;
+    background: #14110d;
+    touch-action: none;   /* pas de zoom ni de défilement de la page */
     user-select: none;
+    -webkit-user-select: none;
+    overscroll-behavior: none;
+}
+
+#cadre {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    touch-action: none;
+}
+
+#tableau {
     position: absolute;
-    left: 100px;
-    top: 100px;
-    width: 200px;
-    height: 200px;
-    background: tomato
+    left: 0;
+    top: 0;
+    max-width: none;
+    transform-origin: 0 0;   /* le calcul du zoom part du coin haut gauche */
+    pointer-events: none;    /* les gestes sont reçus par #cadre */
 }
