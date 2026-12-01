@@ -1,17 +1,33 @@
-
 body {
     margin: 0;
     overflow: hidden;
 }
 
+html,
+body {
+    height: 100%;
+}
+
+#invite,
+#parcours {
+    display: none;
+}
+
+body[data-etat="attractif"] #invite {
+    display: block;
+}
+
+body[data-etat="decouverte"] #parcours {
+    display: block;
+}
 
 #zone {
-  touch-action: none;
-  user-select: none;
-  position: absolute;
-  left: 100px;
-  top: 100px;
-  width: 200px;
-  height: 200px;
-  background: tomato
+    touch-action: none;
+    user-select: none;
+    position: absolute;
+    left: 100px;
+    top: 100px;
+    width: 200px;
+    height: 200px;
+    background: tomato
 }
