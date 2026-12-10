@@ -13,6 +13,7 @@ body {
 #cadre {
     position: fixed;
     inset: 0;
+    right: 140px;
     overflow: hidden;
     touch-action: none;
 }
@@ -34,4 +35,62 @@ body {
     pointer-events: none;   /* ne bloque pas les doigts */
     background: radial-gradient(circle, rgba(255, 220, 130, .6), transparent 70%);
     box-shadow: 0 0 30px 8px rgba(255, 220, 130, .8);
+}
+
+#suivant {
+    display: none;          /* caché par défaut */
+    position: fixed;
+    right: 164px;
+    bottom: 24px;
+    min-height: 64px;       /* assez grand pour un doigt */
+    padding: 0 32px;
+    border: 0;
+    border-radius: 32px;
+    background: #f3ead8;
+    color: #14110d;
+    font: 600 20px Georgia, serif;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, .5);
+}
+
+/* le bouton n'apparaît que pendant l'explication */
+body[data-etat="explication"] #suivant {
+    display: block;
+}
+
+
+#carnet {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 140px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /* une ligne = un tableau */
+    align-content: center;
+    gap: 8px;
+    padding: 8px;
+    box-sizing: border-box;
+    background: #1f1a14;
+}
+
+.case {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;       /* on ne voit que le centre du gros plan */
+    padding: 0;
+    border: 2px dashed #6b5d4a;
+    border-radius: 8px;
+    background: transparent;
+}
+
+.case:not(:disabled) {
+    border: 2px solid #f3ead8; /* case remplie */
+}
+
+.case img {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    max-width: none;
+    pointer-events: none;
 }

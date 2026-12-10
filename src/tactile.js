@@ -3,6 +3,8 @@ import { enigmes } from './enigmes.js'
 const cadre = document.querySelector('#cadre')
 const tableau = document.querySelector('#tableau')
 const halo = document.querySelector('#halo')
+const bouton = document.querySelector('#suivant')
+const carnet = document.querySelector('#carnet')
 
 // ---------- 1. ÉTAT ET INACTIVITÉ ----------
 
@@ -28,8 +30,15 @@ function retourAuRepos() {
     arreterInertie()
     cadrerTableau()
     appui = null
-    trouvee = false
     erreurs = 0
+    // retour à la première énigme
+    clearTimeout(suite)
+    clearTimeout(revision)
+    viderCarnet()
+    numero = 0
+    enigme = enigmes[0]
+    tableau.src = `/tableaux/${enigme.tableau}`
+    canal.postMessage({ type: 'enigme', numero })
     changerEtat('attractif')
 }
 
@@ -94,6 +103,12 @@ cadre.addEventListener('pointerdown', e => {
     cadre.setPointerCapture(e.pointerId)
     doigts.set(e.pointerId, { x: e.clientX, y: e.clientY })
     arreterInertie()
+
+    if (doigts.size === 1 && etat !== 'attractif') {
+        appui = { x: e.clientX, y: e.clientY, temps: e.timeStamp }
+    } else {
+        appui = null
+    }
 })
 
 cadre.addEventListener('pointermove', e => {
@@ -140,11 +155,6 @@ cadre.addEventListener('wheel', e => {
     e.preventDefault()
     signalerAction()
     arreterInertie()
-    if (doigts.size === 1 && etat !== 'attractif') {
-        appui = { x: e.clientX, y: e.clientY, temps: e.timeStamp }
-    } else {
-        appui = null
-    }
     zoomer(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY)
     afficher()
 }, { passive: false })
@@ -185,10 +195,11 @@ function arreterInertie() {
 
 // ---------- 5. RÉPONSE ----------
 
-const enigme = enigmes[0]
+let numero = 0
+let enigme = enigmes[numero]
 let appui = null
-let trouvee = false
 let erreurs = 0
+let suite // minuteur de l'enchaînement
 
 // Position à l'écran -> position dans l'image, en %
 function positionDansTableau(px, py) {
@@ -205,18 +216,48 @@ function estDansZone(p, zone) {
 }
 
 function repondre(px, py) {
-    if (trouvee) return
+    // on ne répond que pendant une énigme (pas pendant l'explication ni la transition)
+    if (etat !== 'interaction') return
     const p = positionDansTableau(px, py)
     if (p.x < 0 || p.x > 100 || p.y < 0 || p.y > 100) return // hors du tableau
 
     if (estDansZone(p, enigme.zone)) {
-        trouvee = true
+        changerEtat('explication') // le CSS fait apparaître le bouton
+        bouton.textContent = numero === enigmes.length - 1 ? 'Terminer' : 'Énigme suivante'
         illuminer(enigme.zone)
-        canal.postMessage({ type: 'bonne-reponse', reponse: enigme.reponse })
+        repmlirCase(numero)
+        canal.postMessage({ type: 'bonne-reponse', numero })
     } else {
         erreurs++
         secouer()
         canal.postMessage({ type: 'erreur', erreurs })
+    }
+}
+
+// Le visiteur choisit quand passer à la suite
+bouton.addEventListener('click', enigmeSuivante)
+
+function enigmeSuivante() {
+    clearTimeout(suite)
+    clearTimeout(revision)
+    const ancienTableau = enigme.tableau
+    numero++
+
+    if (numero >= enigmes.length) { // 10e énigme : la fin viendra à l'étape 6
+        retourAuRepos()
+        return
+    }
+
+    enigme = enigmes[numero]
+    erreurs = 0
+    canal.postMessage({ type: 'enigme', numero })
+
+    if (enigme.tableau !== ancienTableau) {
+        changerEtat('transition')
+        tableau.src = `/tableaux/${enigme.tableau}` // 'load' recadre tout seul
+        suite = setTimeout(() => changerEtat('interaction'), 3000)
+    } else {
+        changerEtat('interaction')
     }
 }
 
@@ -235,6 +276,53 @@ function illuminer(zone) {
     halo.style.left = `${x + zone.x / 100 * largeur * echelle - rayon}px`
     halo.style.top = `${y + zone.y / 100 * hauteur * echelle - rayon}px`
     halo.animate({ opacity: [0, 1, 0] }, { duration: 1500 })
+}
+
+
+
+// ---------- 6. CARNET ----------
+
+// une case vide par énigme
+const cases = enigmes.map((e, i) => {
+    const bouton = document.createElement('button')
+    bouton.type = 'button'
+    bouton.className = 'case'
+    bouton.disabled = true // vide = on ne peut pas appuyer
+    bouton.addEventListener('click', () => revoir(i))
+    carnet.append(bouton)
+    return bouton
+})
+
+// remplit la case avec un gros plan du détail trouvé
+function remplirCase(i) {
+    const { tableau: fichier, zone, reponse } = enigmes[i]
+    const img = document.createElement('img')
+    img.src = `/tableaux/${fichier}`
+    img.alt = reponse
+    img.style.width = `${100 / (zone.rayon * 4) * 100}%`         // zoom sur le détail
+    img.style.transform = `translate(-${zone.x}%, -${zone.y}%)`   // centre le détail
+    cases[i].replaceChildren(img)
+    cases[i].disabled = false
+}
+
+function viderCarnet() {
+    cases.forEach(c => {
+        c.replaceChildren()
+        c.disabled = true
+    })
+}
+
+// réaffiche une explication au mur, puis revient à l'énigme en cours
+let revision
+function revoir(i) {
+    canal.postMessage({ type: 'bonne-reponse', numero: i })
+    clearTimeout(revision)
+    revision = setTimeout(remettreMur, 10000)
+}
+
+function remettreMur() {
+    if (etat === 'explication') canal.postMessage({ type: 'bonne-reponse', numero })
+    else canal.postMessage({ type: 'enigme', numero })
 }
 
 // ---------- DÉMARRAGE ----------

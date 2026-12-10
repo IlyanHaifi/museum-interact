@@ -1,14 +1,28 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Projection</title>
+    <link rel="stylesheet" href="/src/projection.css" />
   </head>
- <body>
+  <body>
+    <!-- 1. L'énigme -->
+    <section id="vue-question">
+      <div class="illustration">illustration</div>
+      <p id="question"></p>
+    </section>
 
-  <p id="etat">attractif</p>
-  <script type="module" src="/src/projection.js"></script>
-</body>
+    <!-- 2. L'explication -->
+    <section id="vue-explication" hidden>
+      <img id="detail" alt="" />
+      <div>
+        <h2 id="reponse"></h2>
+        <p id="explication"></p>
+      </div>
+    </section>
+
+    <p id="etat"></p>
+    <script type="module" src="/src/projection.js"></script>
+  </body>
 </html>
